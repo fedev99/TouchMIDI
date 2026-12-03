@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>TOUCH//MIDI — Tablet DAW & Instrument Controller</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top DAW & MIDI Control Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-logo" title="TOUCH//MIDI Studio">
+          <span class="brand-dot"></span>
+          <span class="brand-title">TOUCH<span class="brand-slash">//</span>MIDI</span>
+        </div>
+
+        <div class="midi-status-pill" id="midi-open-settings" role="button" tabindex="0" title="MIDI Port & Routing Settings">
+          <span class="led led-tx" id="led-tx" title="MIDI TX"></span>
+          <span class="led led-rx" id="led-rx" title="MIDI RX"></span>
+          <span id="midi-port-label" class="midi-port-label">Initializing MIDI...</span>
+          <span class="midi-ch-badge" id="global-ch-badge">CH 1</span>
+        </div>
+      </div>
+
+      <!-- Tab Navigation -->
+      <nav class="tab-nav" id="tab-nav" aria-label="Controller Modes">
+        <button class="tab-btn active" data-tab="piano" type="button">
+          <span class="tab-num">1</span>
+          <span class="tab-label">Piano</span>
+        </button>
+        <button class="tab-btn" data-tab="drumRack" type="button">
+          <span class="tab-num">2</span>
+          <span class="tab-label">Drum Rack</span>
+        </button>
+        <button class="tab-btn" data-tab="samples" type="button">
+          <span class="tab-num">3</span>
+          <span class="tab-label">Samples</span>
+        </button>
+        <button class="tab-btn" data-tab="synth" type="button">
+          <span class="tab-num">4</span>
+          <span class="tab-label">Synth</span>
+        </button>
+        <button class="tab-btn" data-tab="fx" type="button">
+          <span class="tab-num">5</span>
+          <span class="tab-label">FX</span>
+        </button>
+      </nav>
+
+      <!-- DAW Transport & Utilities -->
+      <div class="transport-cluster">
+        <div class="bpm-box">
+          <button class="mini-btn" id="btn-tap-tempo" type="button" title="Tap Tempo">TAP</button>
+          <button class="mini-btn" id="btn-bpm-down" type="button" aria-label="Decrease BPM">-</button>
+          <span class="bpm-readout" id="bpm-readout">120</span>
+          <button class="mini-btn" id="btn-bpm-up" type="button" aria-label="Increase BPM">+</button>
+        </div>
+
+        <div class="transport-btns">
+          <button class="tr-btn" id="btn-tr-play" type="button" title="DAW Play (MIDI Start)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="tr-btn" id="btn-tr-stop" type="button" title="DAW Stop (MIDI Stop)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+          </button>
+          <button class="tr-btn tr-rec" id="btn-tr-rec" type="button" title="DAW Record (MMC / CC)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>
+          </button>
+          <button class="tr-btn" id="btn-tr-loop" type="button" title="DAW Loop Toggle">LOOP</button>
+          <button class="tr-btn" id="btn-tr-metro" type="button" title="Metronome Toggle">CLK</button>
+        </div>
+
+        <div class="utility-btns">
+          <button class="util-btn active" id="btn-audio-toggle" type="button" title="Internal Web Audio Preview Engine">AUDIO ON</button>
+          <button class="util-btn" id="btn-monitor-toggle" type="button" title="Toggle MIDI Log Drawer">LOG</button>
+          <button class="util-btn util-panic" id="btn-panic" type="button" title="MIDI Panic — All Notes Off">PANIC</button>
+          <button class="util-btn" id="btn-fullscreen" type="button" title="Fullscreen Mode">⛶</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-container">
+      <section id="panel-piano" class="tab-panel active" data-tab="piano"></section>
+      <section id="panel-drumRack" class="tab-panel" data-tab="drumRack"></section>
+      <section id="panel-samples" class="tab-panel" data-tab="samples"></section>
+      <section id="panel-synth" class="tab-panel" data-tab="synth"></section>
+      <section id="panel-fx" class="tab-panel" data-tab="fx"></section>
+    </main>
+
+    <!-- Slide-out MIDI Monitor Drawer -->
+    <aside id="midi-monitor-drawer" class="monitor-drawer hidden" aria-label="MIDI Activity Monitor">
+      <div class="drawer-header">
+        <span>MIDI Activity Monitor</span>
+        <div class="drawer-actions">
+          <button class="mini-btn" id="btn-clear-log" type="button">Clear</button>
+          <button class="mini-btn" id="btn-close-log" type="button">✕</button>
+        </div>
+      </div>
+      <div id="midi-log-list" class="midi-log-list"></div>
+    </aside>
+
+    <!-- MIDI & DAW Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title">MIDI &amp; DAW Routing Settings</h2>
+          <button class="mini-btn" id="btn-close-settings" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-grid">
+            <label class="field">
+              <span>MIDI Output Port (to DAW / Synth)</span>
+              <select id="select-midi-out"></select>
+            </label>
+            <label class="field">
+              <span>MIDI Input Port (Feedback / Clock)</span>
+              <select id="select-midi-in"></select>
+            </label>
+            <label class="field">
+              <span>Global MIDI Channel</span>
+              <select id="select-midi-channel"></select>
+            </label>
+            <label class="field">
+              <span>Send MIDI Clock (24 PPQN)</span>
+              <select id="select-midi-clock">
+                <option value="off">Off</option>
+                <option value="on">On (Send Clock on Play)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>DAW Transport Mapping</span>
+              <select id="select-transport-mode">
+                <option value="realtime">MIDI Realtime + MMC (Universal)</option>
+                <option value="cc">MIDI CC (Play=115, Stop=116, Rec=117, Loop=118)</option>
+                <option value="both">Both Realtime/MMC + CC</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Master Audio Preview Volume</span>
+              <input id="input-master-vol" type="range" min="0" max="100" value="80" />
+            </label>
+          </div>
+          <div class="settings-note" id="midi-support-note"></div>
+          <div class="settings-actions">
+            <button class="action-btn" id="btn-rescan-midi" type="button">Rescan MIDI Devices</button>
+            <button class="action-btn" id="btn-reset-mappings" type="button">Reset Pad/CC Mappings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
